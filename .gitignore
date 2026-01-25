@@ -1,0 +1,25 @@
+# Secrets / configs
+.env
+*.env
+wxmpdev.config
+wxmp*.config
+*.config.local
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Skill runtime artifacts (should never be packaged)
+skills/**/.cache/
+skills/**/out/
+
+# OS
+.DS_Store

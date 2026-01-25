@@ -1,0 +1,19 @@
+# WeChat Official Account config (EXAMPLE)
+#
+# IMPORTANT:
+# - Do NOT commit your real keys.
+# - This file is intentionally blank.
+#
+# Choose ONE approach:
+# 1) Provide APPID + APPSECRET (requires IP whitelist or whitelisted egress)
+# 2) Provide ACCESS_TOKEN (temporary override)
+
+APPID=
+APPSECRET=
+AUTHOR=
+ACCESS_TOKEN=
+
+# Optional proxy (use if your OA has IP whitelist enabled)
+# PROXY=http://user:pass@host:port
+# HTTPS_PROXY=http://user:pass@host:port
+# HTTP_PROXY=http://user:pass@host:port
