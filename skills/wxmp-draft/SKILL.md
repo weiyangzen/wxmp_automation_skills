@@ -15,8 +15,9 @@ Turn a `.md` research report into a WeChat Official Account rich article and **s
 
 1) Rewrite into a WeChat-friendly narrative (70% hardcore tech, 30% sharp metaphors; precise, entrepreneurial).
 2) Produce image plan + image captions.
-3) (Optional) Generate a cover image and “data card” images locally.
-4) Call WeChat APIs to:
+3) Use `wx-article-skill` to clean Markdown and render WeChat-safe HTML (final layout/排版).
+4) (Optional) Generate a cover image and “data card” images locally.
+5) Call WeChat APIs to:
    - get `access_token`
    - upload cover as permanent material and obtain `thumb_media_id`
    - upload in-article images and obtain URLs
@@ -105,7 +106,21 @@ In `content_html`, reference inline assets using placeholders:
 
 The uploader will replace placeholders with WeChat-hosted image URLs.
 
-### 2) Run the uploader (draft-only)
+### 2) Format with `wx-article-skill` (final layout)
+
+After content is finalized, use `wx-article-skill` to clean the Markdown and render WeChat-compatible HTML. Use the output HTML as `content_html` in the article spec.
+
+Example (pick a theme as needed):
+
+```bash
+python skills/wx-article-skill/scripts/converter.py input.md -o output.html -t vibelight
+```
+
+Notes:
+- Keep `{{IMG:...}}` placeholders intact so the uploader can replace them.
+- If you already generated `content_html` elsewhere, skip this step.
+
+### 3) Run the uploader (draft-only)
 
 Use the helper script:
 
