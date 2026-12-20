@@ -1,8 +1,8 @@
 {
   "name": "wxmp-automation-skills",
   "version": "0.1.0",
-  "description": "WeChat Official Account automation skills + scripts for OpenCode and Claude Code (draft-only)",
-  "license": "MIT",
+  "description": "WeChat Official Account automation skills + scripts for OpenCode (draft-only)",
+  "license": "LicenseRef-MITNC-1.0",
   "bin": {
     "wxmp-skills": "bin/wxmp-skills.js",
     "wxmp-draft": "bin/wxmp-draft.js",

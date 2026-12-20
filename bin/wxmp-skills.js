@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
-  wxmp-skills: installer/uninstaller for the wxmp-draft skill.
+  wxmp-skills: installer/uninstaller for the wxmp-draft skill (OpenCode).
 
   Design goals:
   - No secrets in repo/package.
@@ -19,20 +19,18 @@ function usage(exitCode = 0) {
 wxmp-skills
 
 Usage:
-  wxmp-skills install --global [--opencode] [--claude]
-  wxmp-skills install --project [--opencode] [--claude]
-  wxmp-skills uninstall --global [--opencode] [--claude] [--purge-backups]
-  wxmp-skills uninstall --project [--opencode] [--claude] [--purge-backups]
-  wxmp-skills where [--opencode|--claude] [--global|--project]
+  wxmp-skills install --global [--opencode]
+  wxmp-skills install --project [--opencode]
+  wxmp-skills uninstall --global [--opencode] [--purge-backups]
+  wxmp-skills uninstall --project [--opencode] [--purge-backups]
+  wxmp-skills where [--opencode] [--global|--project]
 
 Options:
-  --global            Install into user directories (~/.config/opencode, ~/.claude)
-  --project           Install into current repo (.opencode, .claude)
-  --opencode          Target OpenCode skill dirs
-  --claude            Target Claude Code skill dirs
+  --global            Install into user directory (~/.config/opencode)
+  --project           Install into current repo (.opencode)
+  --opencode          Target OpenCode skill dirs (default)
   --purge-backups     Also delete wxmp-draft backups created by installer
   --opencode-dir=PATH Override OpenCode config root (advanced)
-  --claude-dir=PATH   Override Claude config root (advanced)
 
 Env:
   WXMP_SKILLS_NO_POSTINSTALL=1  Disable npm postinstall auto-install
@@ -45,7 +43,6 @@ function parseArgs(argv) {
   const args = { _: [] };
   for (const a of argv) {
     if (a.startsWith('--opencode-dir=')) args.opencodeDir = a.split('=', 2)[1];
-    else if (a.startsWith('--claude-dir=')) args.claudeDir = a.split('=', 2)[1];
     else if (a.startsWith('--')) args[a.slice(2)] = true;
     else args._.push(a);
   }
@@ -75,11 +72,8 @@ function copyDirRecursive(srcDir, dstDir) {
   for (const ent of fs.readdirSync(srcDir, { withFileTypes: true })) {
     const src = path.join(srcDir, ent.name);
     const dst = path.join(dstDir, ent.name);
-    if (ent.isDirectory()) {
-      copyDirRecursive(src, dst);
-    } else if (ent.isFile()) {
-      copyFileSync(src, dst);
-    }
+    if (ent.isDirectory()) copyDirRecursive(src, dst);
+    else if (ent.isFile()) copyFileSync(src, dst);
   }
 }
 
@@ -106,13 +100,7 @@ function resolveOpenCodeRoot(args) {
   if (args.opencodeDir) return path.resolve(args.opencodeDir);
   const xdg = process.env.XDG_CONFIG_HOME;
   if (xdg) return path.join(xdg, 'opencode');
-  // Best-effort fallback; matches docs for macOS/Linux.
   return path.join(os.homedir(), '.config', 'opencode');
-}
-
-function resolveClaudeRoot(args) {
-  if (args.claudeDir) return path.resolve(args.claudeDir);
-  return path.join(os.homedir(), '.claude');
 }
 
 function targets(args) {
@@ -121,44 +109,25 @@ function targets(args) {
   if (scopeGlobal === scopeProject) {
     throw new Error('Choose exactly one: --global OR --project');
   }
-
-  const doOpenCode = !!args.opencode;
-  const doClaude = !!args.claude;
-  if (!doOpenCode && !doClaude) {
-    // Default to both.
-    args.opencode = true;
-    args.claude = true;
+  if (args.claude || args.claudeDir) {
+    throw new Error('Claude Code target is no longer supported.');
   }
-
-  const out = [];
-
-  if (args.opencode) {
-    const root = scopeGlobal ? resolveOpenCodeRoot(args) : path.join(process.cwd(), '.opencode');
-    out.push({
-      system: 'opencode',
-      skillDir: path.join(root, 'skills', SKILL_NAME),
-    });
-  }
-  if (args.claude) {
-    const root = scopeGlobal ? resolveClaudeRoot(args) : path.join(process.cwd(), '.claude');
-    out.push({
-      system: 'claude',
-      skillDir: path.join(root, 'skills', SKILL_NAME),
-    });
-  }
-  return out;
+  const root = scopeGlobal ? resolveOpenCodeRoot(args) : path.join(process.cwd(), '.opencode');
+  return [{
+    system: 'opencode',
+    skillDir: path.join(root, 'skills', SKILL_NAME),
+  }];
 }
 
 function skillSourceDir() {
-  // When installed from npm, __dirname points to <pkg>/bin.
-  // Skill payload ships at <pkg>/skills/wxmp-draft.
   return path.resolve(__dirname, '..', 'skills', SKILL_NAME);
 }
 
 function writeInstallMarker(dstDir) {
+  const pkg = require(path.resolve(__dirname, '..', 'package.json'));
   const marker = {
-    package: require(path.resolve(__dirname, '..', 'package.json')).name,
-    version: require(path.resolve(__dirname, '..', 'package.json')).version,
+    package: pkg.name,
+    version: pkg.version,
     installedAt: new Date().toISOString(),
   };
   fs.writeFileSync(path.join(dstDir, '.installed-by-npm.json'), JSON.stringify(marker, null, 2));
@@ -181,7 +150,6 @@ function doInstall(args) {
     copyDirRecursive(src, dst);
     writeInstallMarker(dst);
 
-    // Never create a real config file; only provide an example.
     const exSrc = path.resolve(__dirname, '..', 'config', 'wxmpdev.config.example');
     const exDst = path.join(dst, 'wxmpdev.config.example');
     if (exists(exSrc) && !exists(exDst)) copyFileSync(exSrc, exDst);
@@ -209,13 +177,8 @@ function doUninstall(args) {
 function doWhere(args) {
   const scopeGlobal = !!args.global;
   const scopeProject = !!args.project;
-  // Default to global if neither specified.
   if (!scopeGlobal && !scopeProject) args.global = true;
-
   const ts = targets(args);
-  if (ts.length !== 1) {
-    throw new Error('where requires exactly one target: --opencode OR --claude');
-  }
   process.stdout.write(ts[0].skillDir + '\n');
 }
 

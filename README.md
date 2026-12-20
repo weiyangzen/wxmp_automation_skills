@@ -4,7 +4,6 @@ WeChat Official Account (公众号) automation skill + scripts.
 
 What you get:
 - OpenCode skill: `wxmp-draft` (draft-only; never publishes)
-- Claude Code-compatible skill install (copied into `~/.claude/skills`)
 - CLI wrappers:
   - `wxmp-draft` -> runs `skills/wxmp-draft/wxmp_draft.py`
   - `wxmp-get-token` -> runs `skills/wxmp-draft/wxmp_get_token.py`
@@ -12,7 +11,7 @@ What you get:
 
 ## Install
 
-Global install (auto-copies skill into OpenCode + Claude dirs):
+Global install (auto-copies skill into OpenCode dir):
 
 ```bash
 npm i -g wxmp-automation-skills
@@ -54,7 +53,6 @@ The scripts need:
 python3 -m pip install -r "$(wxmp-skills where --opencode --global)/requirements.txt"
 ```
 
-If you installed only to Claude, use `--claude` instead.
 
 ## Run
 
@@ -76,3 +74,7 @@ Get access token from a whitelisted machine (prints token):
 ```bash
 wxmp-get-token --config "/path/to/wxmpdev.config"
 ```
+
+## License
+
+MIT + No Claude (`MITNC-1.0`, `LicenseRef-MITNC-1.0`). See [`LICENSE`](LICENSE).
