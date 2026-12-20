@@ -109,9 +109,6 @@ function targets(args) {
   if (scopeGlobal === scopeProject) {
     throw new Error('Choose exactly one: --global OR --project');
   }
-  if (args.claude || args.claudeDir) {
-    throw new Error('Claude Code target is no longer supported.');
-  }
   const root = scopeGlobal ? resolveOpenCodeRoot(args) : path.join(process.cwd(), '.opencode');
   return [{
     system: 'opencode',
